@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useAuth } from '../../contexts/AuthContext';
+import AuthLayout from '../../components/auth/AuthLayout';
+
+export default function LoginPage() {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      toast.error('Please enter your email and password');
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await signIn(trimmedEmail, password);
+    setLoading(false);
+
+    if (error) {
+      toast.error(error.message || 'Login failed. Please check your credentials.');
+    } else {
+      toast.success('Welcome back!');
+      navigate('/');
+    }
+  };
+
+  return (
+    <AuthLayout>
+      {/* Form Heading & Subtitle */}
+      <div className="text-center mb-6">
+        <h2 className="text-xl sm:text-[22px] font-bold text-slate-800 tracking-tight">
+          Welcome Back
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Login to continue to Anuj Tutoring Session
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        {/* Field 1: Email Address */}
+        <div>
+          <div className="relative flex items-center">
+            <Mail
+              size={19}
+              className="absolute left-4 text-indigo-500/90 pointer-events-none transition-colors"
+            />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email Address"
+              className="w-full pl-11 pr-4 py-3.5 bg-[#f0f4ff]/75 hover:bg-[#f0f4ff]/90 focus:bg-white border border-[#c7d2fe] rounded-2xl text-slate-800 placeholder:text-slate-400 font-medium text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/70 transition-all duration-200 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)]"
+              required
+              autoComplete="email"
+              disabled={loading}
+            />
+          </div>
+        </div>
+
+        {/* Field 2: Password */}
+        <div>
+          <div className="relative flex items-center">
+            <Lock
+              size={19}
+              className="absolute left-4 text-indigo-500/90 pointer-events-none transition-colors"
+            />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full pl-11 pr-11 py-3.5 bg-[#f0f4ff]/75 hover:bg-[#f0f4ff]/90 focus:bg-white border border-[#c7d2fe] rounded-2xl text-slate-800 placeholder:text-slate-400 font-medium text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/70 transition-all duration-200 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)]"
+              required
+              autoComplete="current-password"
+              disabled={loading}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3.5 p-1 text-slate-400 hover:text-indigo-600 focus:outline-none transition-colors cursor-pointer"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              disabled={loading}
+            >
+              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Forgot Password Link */}
+        <div className="flex justify-end pt-0.5">
+          <Link
+            to="/forgot-password"
+            className="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+          >
+            Forgot Password?
+          </Link>
+        </div>
+
+        {/* Gradient Submit Button */}
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#6366f1] via-[#3b82f6] to-[#0ea5e9] hover:from-[#4f46e5] hover:via-[#2563eb] hover:to-[#0284c7] text-white font-bold text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(59,130,246,0.5)] hover:shadow-[0_14px_30px_-5px_rgba(59,130,246,0.65)] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={18} className="animate-spin text-white" />
+                <span>Logging in...</span>
+              </>
+            ) : (
+              <>
+                <span>Login</span>
+                <ArrowRight
+                  size={18}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                />
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+
+      {/* OR Divider */}
+      <div className="relative my-4 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-slate-200/80" />
+        </div>
+        <span className="relative bg-white/90 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase rounded-full">
+          OR
+        </span>
+      </div>
+
+      {/* Switch to Sign Up Link */}
+      <div className="text-center text-xs sm:text-sm text-slate-600">
+        Don&apos;t have an account?{' '}
+        <Link
+          to="/register"
+          className="font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center hover:underline ml-1"
+        >
+          Sign Up
+        </Link>
+      </div>
+    </AuthLayout>
+  );
+}
